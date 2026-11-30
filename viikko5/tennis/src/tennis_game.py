@@ -1,55 +1,54 @@
+POINT_NAMES = ("Love", "Fifteen", "Thirty", "Forty")
+DEUCE_POINTS = 3
+MINIMUM_WINNING_POINTS = 4
+WINNING_MARGIN = 2
+
+PLAYER_ONE = "player1"
+PLAYER_TWO = "player2"
+
+
 class TennisGame:
     def __init__(self, player1_name, player2_name):
         self.player1_name = player1_name
         self.player2_name = player2_name
-        self.m_score1 = 0
-        self.m_score2 = 0
+        self._player1_points = 0
+        self._player2_points = 0
 
     def won_point(self, player_name):
-        if player_name == "player1":
-            self.m_score1 = self.m_score1 + 1
+        if player_name == PLAYER_ONE:
+            self._player1_points += 1
         else:
-            self.m_score2 = self.m_score2 + 1
+            self._player2_points += 1
 
     def get_score(self):
-        score = ""
-        temp_score = 0
+        if self._player1_points == self._player2_points:
+            return self._tied_score()
 
-        if self.m_score1 == self.m_score2:
-            if self.m_score1 == 0:
-                score = "Love-All"
-            elif self.m_score1 == 1:
-                score = "Fifteen-All"
-            elif self.m_score1 == 2:
-                score = "Thirty-All"
-            else:
-                score = "Deuce"
-        elif self.m_score1 >= 4 or self.m_score2 >= 4:
-            minus_result = self.m_score1 - self. m_score2
+        leading_points = max(self._player1_points, self._player2_points)
+        if leading_points >= MINIMUM_WINNING_POINTS:
+            return self._advantage_or_win_score()
 
-            if minus_result == 1:
-                score = "Advantage player1"
-            elif minus_result == -1:
-                score = "Advantage player2"
-            elif minus_result >= 2:
-                score = "Win for player1"
-            else:
-                score = "Win for player2"
+        return self._regular_score()
+
+    def _tied_score(self):
+        if self._player1_points >= DEUCE_POINTS:
+            return "Deuce"
+
+        return f"{POINT_NAMES[self._player1_points]}-All"
+
+    def _advantage_or_win_score(self):
+        point_difference = self._player1_points - self._player2_points
+        if point_difference > 0:
+            leading_player = PLAYER_ONE
         else:
-            for i in range(1, 3):
-                if i == 1:
-                    temp_score = self.m_score1
-                else:
-                    score = score + "-"
-                    temp_score = self.m_score2
+            leading_player = PLAYER_TWO
 
-                if temp_score == 0:
-                    score = score + "Love"
-                elif temp_score == 1:
-                    score = score + "Fifteen"
-                elif temp_score == 2:
-                    score = score + "Thirty"
-                elif temp_score == 3:
-                    score = score + "Forty"
+        if abs(point_difference) >= WINNING_MARGIN:
+            return f"Win for {leading_player}"
 
-        return score
+        return f"Advantage {leading_player}"
+
+    def _regular_score(self):
+        player1_score = POINT_NAMES[self._player1_points]
+        player2_score = POINT_NAMES[self._player2_points]
+        return f"{player1_score}-{player2_score}"
