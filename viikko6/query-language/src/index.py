@@ -1,6 +1,6 @@
 from statistics import Statistics
 from player_reader import PlayerReader
-from query_builder import QueryBuilder
+from query_parser import parse
 
 
 def main():
@@ -8,13 +8,7 @@ def main():
     reader = PlayerReader(url)
     stats = Statistics(reader)
 
-    matcher = (
-        QueryBuilder()
-        .has_at_least(5, "goals")
-        .has_at_least(20, "assists")
-        .plays_in("PHI")
-        .build()
-    )
+    matcher = parse("team = NYR and goals >= 10 and goals < 20")
 
     for player in stats.matches(matcher):
         print(player)
